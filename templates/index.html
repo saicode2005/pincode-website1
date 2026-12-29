@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Pincode Finder</title>
+    <meta name="description" content="Find Indian pincodes by state, district, area, or directly by pincode. Quick and easy pincode search.">
+    <meta name="keywords" content="Indian pincode, postal code, state, district, area, India">
+    <meta name="robots" content="index, follow">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <title>Pincode Finder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+<h1>All India Pincode Finder</h1>
+
+<div class="search-box">
+    <h2>Search by State, District, and Area</h2>
+    <form action="/search" method="POST">
+        <label>State:</label>
+        <select name="state" id="state" onchange="loadDistricts()">
+            <option value="">Select State</option>
+            {% for sid, sname in states %}
+                <option value="{{ sid }}" {% if selected_state==sid %}selected{% endif %}>{{ sname }}</option>
+            {% endfor %}
+        </select>
+
+        <label>District:</label>
+        <select name="district" id="district" onchange="loadAreas()">
+            <option value="">Select District</option>
+            {% for d in districts %}
+                <option value="{{ d.id }}" {% if selected_district==d.id %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Area:</label>
+        <select name="area" id="area">
+            <option value="">Select Area</option>
+            {% for a in areas %}
+                <option value="{{ a.id }}" {% if selected_area==a.id %}selected{% endif %}>{{ a.name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+<div class="search-box">
+    <h2>Search by Pincode</h2>
+    <form action="/search_pincode" method="POST">
+        <label>Pincode:</label>
+        <input type="text" name="pincode" value="{{ selected_pincode or '' }}">
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+{% if results %}
+<div class="results">
+    <h2>Results:</h2>
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>State</th>
+                <th>District</th>
+                <th>Area</th>
+                <th>Pincode</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td>{{ r[0] }}</td>
+                <td>{{ r[1] }}</td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<script>
+function loadDistricts() {
+    let state_id = document.getElementById("state").value;
+    fetch("/get_districts/" + state_id)
+        .then(res => res.json())
+        .then(data => {
+            let district = document.getElementById("district");
+            district.innerHTML = '<option value="">Select District</option>';
+            data.forEach(d => district.innerHTML += `<option value="${d.id}">${d.name}</option>`);
+            document.getElementById("area").innerHTML = '<option value="">Select Area</option>';
+        });
+}
+
+function loadAreas() {
+    let district_id = document.getElementById("district").value;
+    fetch("/get_areas/" + district_id)
+        .then(res => res.json())
+        .then(data => {
+            let area = document.getElementById("area");
+            area.innerHTML = '<option value="">Select Area</option>';
+            data.forEach(a => area.innerHTML += `<option value="${a.id}">${a.name}</option>`);
+        });
+}
+</script>
+    </div>
+</body>
+</html>
